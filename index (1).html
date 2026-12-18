@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TruthLens: a second look at how news is written</title>
+<style>
+:root{--ink:#14213D;--paper:#F5F7F6;--panel:#E4EAE8;--blue:#1F4FBF;--amber:#8A4600;--line:#C3CDCA}
+@media (prefers-color-scheme:dark){:root{--ink:#E8EDF7;--paper:#10151F;--panel:#1A2230;--blue:#8DB0FF;--amber:#FFB86B;--line:#2E3A4E}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.0625rem/1.7 Georgia,"Iowan Old Style","Palatino Linotype",serif}
+.wrap{max-width:60rem;margin:0 auto;padding:0 1.25rem}
+.top{padding:1rem 0;border-bottom:1px solid var(--line);font-weight:700;letter-spacing:.01em}
+.top a{color:inherit;text-decoration:none;font-weight:400;margin-left:1.25rem}
+.hero{display:grid;gap:2.5rem;padding:3.5rem 0 3rem;align-items:center}
+@media (min-width:800px){.hero{grid-template-columns:1.1fr .9fr}}
+h1{font-size:clamp(2.1rem,5vw,3.2rem);line-height:1.12;margin:0 0 1rem;font-weight:700;letter-spacing:-.015em}
+h2{font-size:1.6rem;margin:0 0 1rem;line-height:1.25}
+p{max-width:40rem;margin:0 0 1rem}
+.lede{font-size:1.2rem}
+.btn{display:inline-block;padding:.7rem 1.2rem;background:var(--blue);color:var(--paper);text-decoration:none;border-radius:4px;font-weight:700}
+.btn.alt{background:none;color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue);margin-left:.5rem}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.sample{background:var(--panel);border-left:5px solid var(--blue);padding:1.25rem 1.4rem;border-radius:0 6px 6px 0}
+.sample small{display:block;color:var(--amber);margin-bottom:.75rem}
+.verdict{font-weight:700;margin:0 0 1rem}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:1rem;font-size:.98rem}
+.cols h3{margin:0 0 .3rem;font-size:1rem}
+.cols ul{margin:0;padding-left:1.1rem}
+section{padding:2.5rem 0;border-top:1px solid var(--line)}
+ol,dl{max-width:42rem;margin:0;padding-left:1.3rem}
+ol li{margin-bottom:.5rem}
+dl{padding:0}
+dt{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem;font-weight:700;margin-top:.9rem}
+dd{margin:0}
+pre{background:var(--panel);padding:1rem 1.2rem;overflow-x:auto;border-radius:6px;font:.92rem/1.6 ui-monospace,Menlo,Consolas,monospace}
+footer{padding:2rem 0 3rem;border-top:1px solid var(--line);font-size:.95rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">TruthLens <a href="#how">How it works</a><a href="#box">In the box</a><a href="#limits">Limits</a><a href="#start">Quick start</a></div>
+
+<div class="hero">
+<div>
+<h1>A second look at how a news article is written.</h1>
+<p class="lede">TruthLens compares an article’s wording with labelled examples and shows the words that pushed the result each way. It screens writing patterns. It does not check facts.</p>
+<a class="btn" href="#start">Read the quick start</a><a class="btn alt" href="#box">See what’s in the box</a>
+</div>
+<div class="sample" aria-label="Sample output">
+<small>Sample output, illustrative only. Not a real model result.</small>
+<p class="verdict">Resembles the real-labelled articles in the training data.</p>
+<div class="cols">
+<div><h3>Leans real</h3><ul><li>said on tuesday</li><li>committee</li><li>spokesman</li></ul></div>
+<div><h3>Leans fake</h3><ul><li>shocking</li><li>share this</li><li>wake up</li></ul></div>
+</div>
+</div>
+</div>
+
+<section id="how">
+<h2>How it works</h2>
+<ol>
+<li>Paste the article body into the app.</li>
+<li>Links, handles and publisher markers are removed from the text.</li>
+<li>TF-IDF turns single words and word pairs into numbers.</li>
+<li>A trained linear model compares those numbers with labelled articles.</li>
+<li>The app shows the result and the terms that pushed it each way.</li>
+</ol>
+</section>
+
+<section id="box">
+<h2>What’s in the box</h2>
+<dl>
+<dt>app.py</dt><dd>The Streamlit interface.</dd>
+<dt>train.py</dt><dd>Trains Linear SVM, Logistic Regression and Naive Bayes, picks the best by cross-validation, and scores it once on held-out data.</dd>
+<dt>text_utils.py</dt><dd>Text cleaning shared by training and the app.</dd>
+<dt>tests/</dt><dd>Automated checks for cleaning and model training.</dd>
+<dt>README.md</dt><dd>Setup, limits, a pre-sale checklist and report text.</dd>
+</dl>
+</section>
+
+<section id="limits">
+<h2>What it can’t do</h2>
+<p>It reads style, not facts. A false article written soberly can pass, and an accurate one written loosely can be flagged.</p>
+<p>The ISOT training articles come from a small number of sources, mostly 2016 to 2017, so expect lower accuracy on other sources and years.</p>
+<p>It works on English text of at least 50 words.</p>
+</section>
+
+<section id="start">
+<h2>Quick start</h2>
+<p>Download the ISOT dataset and place <code>Fake.csv</code> and <code>True.csv</code> in the <code>data</code> folder first.</p>
+<pre>python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python train.py
+streamlit run app.py</pre>
+</section>
+
+<footer>TruthLens is for learning and screening use. Read README.md before you share or resell it.</footer>
+</div>
+</body>
+</html>
